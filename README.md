@@ -80,3 +80,19 @@ train\_idx、val\_idx、test\_idx	训练、验证、测试索引
 
 
 
+主要复现命令
+
+创建虚拟环境logdemo，执行pip install -r requirements.txt安装所需的环境。
+
+以下命令是训练四个主模型，每个训练脚本都会依次完成训练、验证和测试。训练阶段使用训练集更新模型参数；每个 epoch 后在验证集上计算指标，并选择验证集 F1 最优的 checkpoint；训练结束后加载该最佳 checkpoint，在测试集上进行最终评估。
+
+python experiments/02\_train\_frequency\_mlp.py --epochs 15 --batch-size 2048
+
+python experiments/03\_train\_manual\_rnn.py --epochs 15 --batch-size 1024
+
+python experiments/04\_train\_lstm.py --epochs 15 --batch-size 1024
+
+python experiments/05\_train\_fusion.py --epochs 15 --batch-size 1024
+
+
+
