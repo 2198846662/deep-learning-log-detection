@@ -1,0 +1,45 @@
+# Planned robustness experiments for the report extension.
+# These settings are intentionally small and reproducible; each run should
+# reuse the same validation/test split so the numbers remain comparable.
+
+base_config: configs/hdfs_fusion.yaml
+
+experiments:
+  train_ratio:
+    description: Compare model stability with less labeled training data.
+    ratios:
+      - 0.30
+      - 0.50
+      - 0.70
+    target_model: fusion_model
+    keep_val_test_fixed: true
+    metrics:
+      - f1
+      - recall
+      - pr_auc
+
+  template_mask_noise:
+    description: Randomly mask a small percentage of event IDs during evaluation.
+    target_model: fusion_model
+    mask_rates:
+      - 0.05
+      - 0.10
+      - 0.20
+    mask_id: 0
+    apply_to:
+      - test
+
+  time_interval_noise:
+    description: Add multiplicative noise to time intervals during evaluation.
+    target_model: fusion_model
+    noise_std:
+      - 0.05
+      - 0.10
+      - 0.20
+    apply_to:
+      - test
+
+recommended_order:
+  - train_ratio
+  - template_mask_noise
+  - time_interval_noise

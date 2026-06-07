@@ -1,0 +1,101 @@
+# Main HDFS anomaly-detection experiment configuration.
+# Current scripts still use argparse defaults; this file records the canonical
+# settings used by the completed experiments and by the final report.
+
+project:
+  name: hdfs_log_anomaly_fusion
+  dataset: HDFS_v1
+  task: supervised_binary_anomaly_detection
+
+data:
+  raw_log: dataset/HDFS_v1/HDFS.log
+  labels: dataset/HDFS_v1/anomaly_label.csv
+  event_traces: dataset/HDFS_v1/preprocessed/Event_traces.csv
+  event_counts: dataset/HDFS_v1/preprocessed/Event_occurrence_matrix.csv
+  processed_npz: outputs/processed/hdfs_processed.npz
+  max_len: 50
+  split:
+    train: 0.70
+    val: 0.15
+    test: 0.15
+    stratified: true
+  seed: 42
+
+features:
+  template_sequence:
+    enabled: true
+    num_events_with_padding: 30
+    padding_id: 0
+  time_intervals:
+    enabled: true
+    transform: log1p
+  event_counts:
+    enabled: true
+    dim: 29
+    standardize_with_train_split: true
+  latency:
+    enabled: true
+    standardize_with_train_split: true
+
+training:
+  device: cuda_if_available
+  epochs: 5
+  batch_size: 1024
+  num_workers: 0
+  optimizer: AdamW
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  loss: BCEWithLogitsLoss
+  positive_class_weight: train_negatives_divided_by_train_positives
+  gradient_clip_norm: 5.0
+  threshold_selection: best_validation_f1
+
+models:
+  frequency_mlp:
+    script: experiments/02_train_frequency_mlp.py
+    input: event_counts
+    batch_size: 2048
+    hidden_dim: 64
+    dropout: 0.2
+  manual_rnn:
+    script: experiments/03_train_manual_rnn.py
+    input: template_sequence
+    embedding_dim: 64
+    hidden_dim: 64
+    dropout: 0.2
+  lstm_baseline:
+    script: experiments/04_train_lstm.py
+    input: template_sequence
+    embedding_dim: 64
+    hidden_dim: 128
+    dropout: 0.2
+  fusion_model:
+    script: experiments/05_train_fusion.py
+    input: template_sequence + time_intervals + event_counts + latency
+    embedding_dim: 64
+    template_hidden_dim: 128
+    time_hidden_dim: 64
+    count_hidden_dim: 64
+    fusion_hidden_dim: 128
+    dropout: 0.2
+
+outputs:
+  figures_dir: outputs/figures
+  checkpoints_dir: outputs/checkpoints
+  metrics_dir: outputs/metrics
+  comparison_csv: outputs/metrics/model_comparison.csv
+  comparison_json: outputs/metrics/model_comparison.json
+
+evaluation:
+  primary_metrics:
+    - f1
+    - recall
+    - pr_auc
+  secondary_metrics:
+    - accuracy
+    - precision
+    - roc_auc
+    - confusion_matrix
+  efficiency_metrics:
+    - parameter_count
+    - training_seconds

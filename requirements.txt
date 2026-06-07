@@ -1,0 +1,24 @@
+# Environment: /home/xcl/miniconda3/envs/logdemo
+# Python 3.12.13, CUDA-enabled PyTorch verified on RTX 4090.
+# If recreating the environment, install the CUDA PyTorch build that matches your driver first.
+
+# Core numerical/data stack
+numpy==1.26.4
+pandas==2.2.3
+scikit-learn==1.6.1
+scipy>=1.12
+
+# Deep learning
+torch==2.6.0
+torchinfo==1.8.0
+torchsummary==1.5.1
+
+# Visualization and experiment utilities
+matplotlib==3.10.0
+seaborn==0.13.2
+tqdm==4.67.1
+PyYAML==6.0.2
+loguru==0.7.3
+
+# Log parsing demo
+drain3==0.9.11
